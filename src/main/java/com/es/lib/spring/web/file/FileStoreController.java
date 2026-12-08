@@ -16,6 +16,7 @@
 package com.es.lib.spring.web.file;
 
 import com.es.lib.common.ImageUtil;
+import com.es.lib.common.client.ClientInfo;
 import com.es.lib.entity.model.file.FileStoreRequest;
 import com.es.lib.entity.model.file.Thumb;
 import com.es.lib.spring.service.file.FileStoreControllerService;
@@ -31,6 +32,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.Map;
 
 @Slf4j
@@ -65,7 +68,7 @@ public class FileStoreController extends BaseStoreController {
                 try {
                     Thumb thumb = attributes.getThumb() != null ? attributes.getThumb() : new Thumb();
                     ImageUtil.writeDefaultEmptyImage(thumb.getWidth(), thumb.getHeight(), resp.getOutputStream());
-                } catch (IOException ignored) { }
+                } catch (IOException ignored) {}
             }
         );
     }
@@ -97,7 +100,18 @@ public class FileStoreController extends BaseStoreController {
         return new FileStoreRequest(
             id,
             params.containsKey("generate-empty"),
-            Thumb.extract(params.containsKey("thumb"), req.getParameter("tw"), req.getParameter("th"))
+            Thumb.extract(params.containsKey("thumb"), req.getParameter("tw"), req.getParameter("th")),
+            ClientInfo.create(extractHeaders(req))
         );
+    }
+
+    private Map<String, String> extractHeaders(HttpServletRequest request) {
+        Map<String, String> result = new HashMap<>();
+        Enumeration<String> iterator = request.getHeaderNames();
+        while (iterator.hasMoreElements()) {
+            String name = iterator.nextElement();
+            result.put(name, request.getHeader(name));
+        }
+        return result;
     }
 }
